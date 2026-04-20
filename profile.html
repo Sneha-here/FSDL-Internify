@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Profile - Internify</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content">
+            <a href="home.html" class="navbar-brand">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            <div class="navbar-nav">
+                <a href="home.html" class="nav-link" id="nav-home">Home</a>
+                <a href="internships.html" class="nav-link" id="nav-listings">Internships</a>
+                <a href="applications.html" class="nav-link" id="nav-apps">My Applications</a>
+                <a href="analytics.html" class="nav-link" id="nav-analytics">Analytics</a>
+                <a href="recruiter-dashboard.html" class="nav-link" id="rec-dashboard-link" style="display: none;">Dashboard</a>
+                
+                <div class="nav-user" id="nav-user-container">
+                    <div class="nav-user-avatar" id="nav-avatar"></div>
+                    <span id="nav-username"></span>
+                    <button class="social-btn" onclick="logout()" style="width: 30px; height: 30px; font-size: 0.8rem; margin-left: 10px;" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+
+                <div class="theme-toggle">
+                    <span id="theme-icon">🌙</span>
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="section">
+        <h2 class="section-title">Your Profile</h2>
+        <div id="profile-content">
+            <!-- Populated by JS -->
+        </div>
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateProfileUI();
+        });
+
+        function updateProfileUI() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) return;
+
+            const container = document.getElementById('profile-content');
+            const allApps = JSON.parse(localStorage.getItem('applications')) || [];
+            const userApps = allApps.filter(a => a.userEmail === user.email);
+            const resume = JSON.parse(localStorage.getItem('resume')) || {};
+            
+            // Get user data from register or session
+            const register = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            const userData = register.find(u => u.email === user.email) || user;
+            
+            const initials = (userData.name || 'U').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+            
+            container.innerHTML = `
+                <div class="profile-container">
+                    <div class="profile-sidebar">
+                        <div class="profile-pic">${initials}</div>
+                        <h3 class="text-center mb-3">${userData.name}</h3>
+                        <div class="detail-meta-item mb-3">
+                            <span class="detail-meta-label">Email</span>
+                            <span class="detail-meta-value" style="font-size: 0.9rem;">${userData.email}</span>
+                        </div>
+                        <div class="detail-meta-item mb-3">
+                            <span class="detail-meta-label">Role</span>
+                            <span class="detail-meta-value" style="font-size: 0.9rem; text-transform: capitalize;">${userData.role}</span>
+                        </div>
+                        <button class="btn btn-outline" style="width: 100%; border-color: #ef4444; color: #ef4444; margin-top: 1rem;" onclick="logout()">Logout</button>
+                    </div>
+                    <div class="profile-main">
+                        <div class="detail-section" style="margin-top: 0;">
+                            <h3>Profile Completion</h3>
+                            <div style="background: var(--bg-primary); height: 12px; border-radius: 6px; margin: 1rem 0; overflow: hidden; border: 1px solid var(--border-color);">
+                                <div id="profile-progress-bar" style="height: 100%; background: linear-gradient(90deg, var(--primary-color), var(--accent-color)); width: 0%; transition: width 0.8s ease;"></div>
+                            </div>
+                            <p id="profile-progress-text" style="font-size: 0.85rem; color: var(--text-secondary);"></p>
+                        </div>
+
+                        ${userData.role === 'student' ? `
+                        <div class="detail-section">
+                            <h3>Your Skills</h3>
+                            <div id="skills-display" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; margin-bottom: 1rem;">
+                                ${(userData.skills || '').split(',').map(s => s.trim()).filter(s => s).map(s => `<span class="tag">${s}</span>`).join('') || '<p style="color: var(--text-secondary)">No skills added yet.</p>'}
+                            </div>
+                            <input type="text" id="skillsInput" class="modern-input" value="${userData.skills || ''}" placeholder="e.g. React, Python, JavaScript" style="margin-bottom: 0.5rem; max-width: 300px;">
+                            <br>
+                            <button class="btn btn-outline btn-sm" id="updateSkillsBtn">Update Skills</button>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h3>Uploaded Resume</h3>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-primary); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span style="font-size: 1.5rem;">📄</span>
+                                    <span>${resume.name || 'No resume uploaded'}</span>
+                                </div>
+                                <button class="btn btn-outline btn-sm" onclick="window.location.href='internships.html?ai=1'">${resume.name ? 'Change' : 'Upload'}</button>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3>Activity Summary</h3>
+                            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 0;">
+                                <div class="stat-card">
+                                    <div class="stat-number" style="font-size: 1.5rem;">${userApps.length}</div>
+                                    <div class="stat-label">Applications</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number" style="font-size: 1.5rem;">${userApps.filter(a => a.status === 'Shortlisted' || a.status === 'Accepted').length}</div>
+                                    <div class="stat-label">Shortlisted</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number" style="font-size: 1.5rem;">${userApps.length > 0 ? Math.round(userApps.reduce((acc, a) => acc + (a.matchScore || 0), 0) / userApps.length) : 0}%</div>
+                                    <div class="stat-label">Avg Match</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3>AI Career Tools</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.9rem;">Use these tools to boost your internship success rate.</p>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <a href="resume-builder.html" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 12px; text-decoration: none; transition: all 0.3s ease; color: var(--text-primary);" onmouseover="this.style.borderColor='var(--primary-color)'" onmouseout="this.style.borderColor='var(--border-color)'">
+                                    <div style="width: 40px; height: 40px; background: rgba(16,185,129,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink:0;">
+                                        <i class="fas fa-file-alt" style="color: var(--primary-color);"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 0.2rem;">AI Resume Builder</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-secondary);">Build & download a professional resume</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--text-secondary);"></i>
+                                </a>
+                                <a href="mock-interview.html" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 12px; text-decoration: none; transition: all 0.3s ease; color: var(--text-primary);" onmouseover="this.style.borderColor='var(--primary-color)'" onmouseout="this.style.borderColor='var(--border-color)'">
+                                    <div style="width: 40px; height: 40px; background: rgba(59,130,246,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink:0;">
+                                        <i class="fas fa-brain" style="color: var(--secondary-color);"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 0.2rem;">Mock Interview Prep</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-secondary);">Practice with AI-generated questions & feedback</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--text-secondary);"></i>
+                                </a>
+                                <a href="video-interview.html" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 12px; text-decoration: none; transition: all 0.3s ease; color: var(--text-primary);" onmouseover="this.style.borderColor='var(--primary-color)'" onmouseout="this.style.borderColor='var(--border-color)'">
+                                    <div style="width: 40px; height: 40px; background: rgba(239,68,68,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink:0;">
+                                        <i class="fas fa-video" style="color: #ef4444;"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 0.2rem;">Video Interview System</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-secondary);">Record & review interview answers on camera</div>
+                                    </div>
+                                    <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--text-secondary);"></i>
+                                </a>
+                            </div>
+                        </div>
+                        ` : `
+                        <div class="detail-section">
+                            <h3>Recruiter Controls</h3>
+                            <p style="color: var(--text-secondary)">Manage your dashboard and postings to attract top talent.</p>
+                            <button class="btn btn-primary mt-3" onclick="window.location.href='recruiter-dashboard.html'">Go to Dashboard</button>
+                        </div>
+                        `}
+                    </div>
+                </div>
+            `;
+
+            // Progress bar animation
+            let progress = 20; 
+            if (userData.skills) progress += 30;
+            if (resume.name) progress += 50;
+            
+            setTimeout(() => {
+                const bar = document.getElementById('profile-progress-bar');
+                const text = document.getElementById('profile-progress-text');
+                if (bar) bar.style.width = `${progress}%`;
+                if (text) text.textContent = progress === 100 ? '🎉 Your profile is 100% complete! High matching potential active.' : `Your profile is ${progress}% complete. Add more info for better matches.`;
+
+                // Add Issue 3 Fix: Update Skills Event Listener
+                const updateSkillsBtn = document.getElementById('updateSkillsBtn');
+                if (updateSkillsBtn) {
+                    updateSkillsBtn.addEventListener('click', () => {
+                        const skillsInput = document.getElementById('skillsInput').value;
+                        const skillsArray = skillsInput.split(",").map(s => s.trim()).filter(s => s);
+                        
+                        // Update UI
+                        displaySkills(skillsArray);
+                        
+                        // Extra: Update localStorage so changes persist
+                        if (user) {
+                            user.skills = skillsInput;
+                            localStorage.setItem('user', JSON.stringify(user));
+                        }
+                        showToast('Skills updated successfully!', 'success');
+                    });
+                }
+            }, 200);
+        }
+
+        // Helper function required by the issue fix
+        function displaySkills(skillsArray) {
+            const displayDiv = document.getElementById('skills-display');
+            if (!displayDiv) return;
+            
+            if (skillsArray.length > 0) {
+                displayDiv.innerHTML = skillsArray.map(s => `<span class="tag">${s}</span>`).join('');
+            } else {
+                displayDiv.innerHTML = '<p style="color: var(--text-secondary)">No skills added yet.</p>';
+            }
+        }
+    </script>
+</body>
+</html>

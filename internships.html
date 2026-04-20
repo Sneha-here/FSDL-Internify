@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internships - Internify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content">
+            <a href="home.html" class="navbar-brand">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            <div class="navbar-nav">
+                <a href="home.html" class="nav-link" id="nav-home">Home</a>
+                <a href="internships.html" class="nav-link" id="nav-listings">Internships</a>
+                <a href="applications.html" class="nav-link" id="nav-apps">My Applications</a>
+                <a href="analytics.html" class="nav-link" id="nav-analytics">Analytics</a>
+                <a href="recruiter-dashboard.html" class="nav-link" id="rec-dashboard-link" style="display: none;">Dashboard</a>
+
+                <div class="nav-user" id="nav-user-container" style="display: none;">
+                    <div class="nav-user-avatar" id="nav-avatar"></div>
+                    <span id="nav-username"></span>
+                    <button class="social-btn" onclick="logout()" style="width: 30px; height: 30px; font-size: 0.8rem; margin-left: 10px;" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+
+                <div class="nav-auth-btn" id="nav-login-btn" onclick="window.location.href='index.html'">Login / Sign Up</div>
+
+                <div class="theme-toggle" title="Toggle Voice Assistant" onclick="toggleVoiceAssistant()" style="margin-right: 15px; background: rgba(59, 130, 246, 0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid rgba(59, 130, 246, 0.3);">
+                    <i class="fas fa-microphone" id="voice-icon" style="color: var(--primary-color);"></i>
+                </div>
+
+                <div class="theme-toggle">
+                    <span id="theme-icon">🌙</span>
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="section">
+        <!-- EXPLORE INTERNSHIPS -->
+        <h2 class="section-title">Explore Internships</h2>
+
+        <div class="search-bar" style="margin-bottom: 2rem; max-width: 800px; margin-left: 0;">
+            <input type="text" id="listing-search" class="search-input" placeholder="Search by role, company, or skill..." oninput="applyFilters()">
+            <button class="btn btn-primary search-btn" onclick="applyFilters()"><i class="fas fa-search"></i></button>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>Skills</label>
+                <select id="skill-filter" onchange="applyFilters()">
+                    <option value="">All Skills</option>
+                    <option value="React">React</option>
+                    <option value="JavaScript">JavaScript</option>
+                    <option value="Python">Python</option>
+                    <option value="Node.js">Node.js</option>
+                    <option value="Figma">Figma</option>
+                    <option value="Flutter">Flutter</option>
+                    <option value="Docker">Docker</option>
+                    <option value="AWS">AWS</option>
+                    <option value="SQL">SQL</option>
+                    <option value="Machine Learning">Machine Learning</option>
+                    <option value="MongoDB">MongoDB</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="SEO">SEO</option>
+                    <option value="TensorFlow">TensorFlow</option>
+                    <option value="Networking">Networking</option>
+                    <option value="Excel">Excel</option>
+                    <option value="Photoshop">Photoshop</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Location</label>
+                <select id="location-filter" onchange="applyFilters()">
+                    <option value="">All Locations</option>
+                    <option value="Remote">Remote</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Stipend (Monthly)</label>
+                <select id="stipend-filter" onchange="applyFilters()">
+                    <option value="">All</option>
+                    <option value="0-15000">₹0 - ₹15,000</option>
+                    <option value="15000-25000">₹15,000 - ₹25,000</option>
+                    <option value="25000+">₹25,000+</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- RESULTS COUNT -->
+        <div id="results-count" style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.9rem;"></div>
+
+        <!-- RECOMMENDED FOR YOU SECTION -->
+        <div id="recommended-container" style="display: none; margin-bottom: 3rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
+                <h3 style="color: var(--text-primary); font-size: 1.5rem;">Recommended for You</h3>
+                <span style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 700;">Top Matches</span>
+            </div>
+            <div class="cards-grid" id="recommended-grid"></div>
+        </div>
+
+        <div class="cards-grid" id="listings-grid">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- AI MATCH SECTION -->
+        <div id="ai-match-container" style="margin-top: 5rem; border-top: 1px solid var(--border-color); padding-top: 3rem;">
+            <h2 class="section-title"><i class="fas fa-robot" style="color: var(--primary-color);"></i> AI Resume Match Analysis</h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 3rem;">
+                <!-- Input Panel -->
+                <div class="glass" style="padding: 2.5rem; border-radius: 20px;">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fas fa-file-upload" style="color: var(--primary-color);"></i> Skill Matching</h3>
+                    <div id="resume-upload-status" style="margin-bottom: 2rem;"></div>
+                    <div class="form-group">
+                        <label>Upload Resume (PDF)</label>
+                        <input type="file" id="resume-file" accept=".pdf" onchange="handleResumeUpload()">
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">AI extracts your skills to calculate compatibility.</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Manual Skills Entry (comma-separated)</label>
+                        <input type="text" id="skills-input" placeholder="e.g. React, Python, Figma, Node.js">
+                    </div>
+                    <button class="btn btn-primary" onclick="analyzeMatch()" id="analyze-btn" style="width: 100%; padding: 1rem; border-radius: 12px;">
+                        <i class="fas fa-magic"></i> Run AI Analysis
+                    </button>
+                </div>
+
+                <!-- Results Panel -->
+                <div id="match-results-container" class="glass" style="padding: 2.5rem; border-radius: 20px; display: none;">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fas fa-chart-pie" style="color: var(--secondary-color);"></i> Analysis Report</h3>
+                    <div id="analysis-report-content"></div>
+                </div>
+
+                <!-- Placeholder -->
+                <div id="match-placeholder" class="glass" style="padding: 2.5rem; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 300px;">
+                    <i class="fas fa-search-plus" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.3; margin-bottom: 1.5rem;"></i>
+                    <p style="color: var(--text-secondary); max-width: 280px;">Enter your skills or upload a resume to see your AI compatibility report.</p>
+                </div>
+            </div>
+
+            <!-- Recommended Listings -->
+            <div id="match-results-listings" style="margin-top: 4rem; display: none;">
+                <h3 style="margin-bottom: 2rem; color: var(--text-primary);"><i class="fas fa-star" style="color: var(--accent-color);"></i> Recommended Internships for You</h3>
+                <div class="cards-grid" id="match-results-grid"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast-container"></div>
+
+    <!-- INTERNSHIP DETAIL MODAL -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Internship Details</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- APPLICATION MODAL -->
+    <div id="apply-modal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Submit Application</h2>
+                <button class="modal-close" onclick="closeApplyModal()">×</button>
+            </div>
+            <div id="apply-form-body" style="padding: 2rem 0;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING CHAT -->
+    <div class="chat-fab" onclick="toggleChatbot()" id="chat-fab" style="display: none;">
+        <span>💬</span>
+    </div>
+    <div id="chatbot" class="chatbot-container glass">
+        <div class="chatbot-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Internify AI Assistant</span>
+            <button onclick="toggleChatbot()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="message bot">
+                <div class="message-content">Hi! 👋 I'm your AI assistant. How can I help you today?</div>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbot-input" placeholder="Ask anything..." onkeypress="handleChatInput(event)">
+            <button onclick="sendChatMessage()">Send</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>

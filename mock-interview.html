@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Interview - Internify</title>
+    <meta name="description" content="Practice mock interviews with AI-generated role-specific questions and instant feedback on Internify.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content">
+            <a href="home.html" class="navbar-brand">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            <div class="navbar-center">
+                <a href="home.html" class="nav-link" id="nav-home">Home</a>
+                <a href="internships.html" class="nav-link" id="nav-listings">Internships</a>
+                <a href="applications.html" class="nav-link" id="nav-apps">My Applications</a>
+                <a href="analytics.html" class="nav-link" id="nav-analytics">Analytics</a>
+            </div>
+            <div class="navbar-right">
+                <div class="nav-user" id="nav-user-container" style="display:none;">
+                    <div class="nav-user-avatar" id="nav-avatar"></div>
+                </div>
+                <div class="nav-auth-btn" id="nav-login-btn" onclick="window.location.href='index.html'">Login</div>
+                <div class="theme-toggle">
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="interview-layout">
+        <!-- Header -->
+        <div class="page-header" style="margin-bottom:1.5rem;">
+            <h1 class="section-title" style="margin-bottom:0.5rem;">
+                <i class="fas fa-brain" style="color:var(--primary-color); margin-right:0.5rem;"></i>
+                Mock Interview Prep
+            </h1>
+            <p style="color:var(--text-secondary);">Select your target role, answer questions one by one, and get instant AI feedback.</p>
+        </div>
+
+        <!-- Role Selection Screen -->
+        <div id="role-screen">
+            <div class="question-card">
+                <div class="question-number">Step 1 of 2</div>
+                <div class="question-text">Which role are you preparing for?</div>
+                <div class="role-selector" id="role-selector">
+                    <div class="role-card" onclick="selectRole('Frontend')" id="role-Frontend">
+                        <i class="fas fa-code"></i>
+                        <span>Frontend Dev</span>
+                    </div>
+                    <div class="role-card" onclick="selectRole('Backend')" id="role-Backend">
+                        <i class="fas fa-server"></i>
+                        <span>Backend Dev</span>
+                    </div>
+                    <div class="role-card" onclick="selectRole('Data Science')" id="role-DataScience">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Data Science</span>
+                    </div>
+                    <div class="role-card" onclick="selectRole('UI/UX')" id="role-UIUX">
+                        <i class="fas fa-paint-brush"></i>
+                        <span>UI/UX Design</span>
+                    </div>
+                    <div class="role-card" onclick="selectRole('DevOps')" id="role-DevOps">
+                        <i class="fas fa-cloud"></i>
+                        <span>DevOps / Cloud</span>
+                    </div>
+                    <div class="role-card" onclick="selectRole('Mobile')" id="role-Mobile">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Mobile Dev</span>
+                    </div>
+                </div>
+
+                <div id="start-section" style="display:none; margin-top:1.5rem;">
+                    <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;">
+                        <div style="background: rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:0.75rem 1.5rem;">
+                            <span id="selected-role-text" style="color:var(--primary-color); font-weight:700;"></span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <label style="font-size:0.9rem; color:var(--text-secondary);">Questions:</label>
+                            <select id="question-count" class="modern-input" style="width:80px; padding:0.5rem;">
+                                <option value="5">5</option>
+                                <option value="7">7</option>
+                                <option value="10" selected>10</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:1rem; align-items:center;">
+                        <button class="btn btn-primary btn-glow" onclick="startInterview()" style="flex:1;">
+                            <i class="fas fa-play" style="margin-right:0.5rem;"></i>Start Interview
+                        </button>
+                        <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; color:var(--text-secondary); font-size:0.9rem;">
+                            <input type="checkbox" id="voice-mode" style="accent-color:var(--primary-color);">
+                            Voice answers
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interview Screen -->
+        <div id="interview-screen" style="display:none;">
+            <!-- Progress -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <span style="font-size:0.85rem; color:var(--text-secondary);" id="progress-label">Question 1 of 10</span>
+                <span id="interview-role-badge" style="font-size:0.8rem; background:rgba(16,185,129,0.1); color:var(--primary-color); padding:0.25rem 0.75rem; border-radius:20px; font-weight:600;"></span>
+            </div>
+            <div class="interview-progress">
+                <div class="interview-progress-fill" id="progress-bar" style="width:10%;"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="question-card">
+                <div class="question-number" id="q-number">Question 1</div>
+                <div class="question-text" id="q-text">Loading question...</div>
+
+                <!-- Voice answer toggle -->
+                <div id="voice-answer-section" style="display:none; margin-bottom:1rem;">
+                    <button class="btn btn-outline" id="voice-answer-btn" onclick="toggleVoiceAnswer()" style="display:flex; align-items:center; gap:0.5rem; padding:0.6rem 1.25rem; font-size:0.9rem;">
+                        <i class="fas fa-microphone" id="voice-answer-icon"></i>
+                        <span id="voice-answer-label">Record Answer</span>
+                    </button>
+                </div>
+
+                <textarea class="answer-textarea" id="answer-input" placeholder="Type your answer here... Be specific and use examples from your experience."></textarea>
+
+                <div style="display:flex; gap:1rem; margin-top:1.25rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="submitAnswer()" style="flex:1;">
+                        <i class="fas fa-check" style="margin-right:0.5rem;"></i>Submit Answer
+                    </button>
+                    <button class="btn btn-outline" onclick="skipQuestion()" style="padding:0.875rem 1.5rem;">
+                        Skip <i class="fas fa-forward" style="margin-left:0.4rem;"></i>
+                    </button>
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" style="display:none;"></div>
+
+                <!-- Next button -->
+                <div id="next-btn-container" style="display:none; margin-top:1rem;">
+                    <button class="btn btn-primary" onclick="nextQuestion()" style="width:100%;">
+                        Next Question <i class="fas fa-arrow-right" style="margin-left:0.5rem;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" style="display:none;">
+            <div class="question-card" style="text-align:center;">
+                <div style="font-size:4rem; margin-bottom:1rem;">🎉</div>
+                <h2 style="color:var(--text-primary); margin-bottom:0.5rem;">Interview Complete!</h2>
+                <p style="color:var(--text-secondary); margin-bottom:2rem;">Here's how you performed today.</p>
+
+                <div id="score-summary" style="display:flex; justify-content:center; gap:2rem; flex-wrap:wrap; margin-bottom:2rem;"></div>
+
+                <div id="answers-review" style="text-align:left; margin-bottom:2rem;"></div>
+
+                <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-glow" onclick="retryInterview()">
+                        <i class="fas fa-redo" style="margin-right:0.5rem;"></i>Try Again
+                    </button>
+                    <button class="btn btn-outline" onclick="changeRole()">
+                        <i class="fas fa-exchange-alt" style="margin-right:0.5rem;"></i>Change Role
+                    </button>
+                    <button class="btn btn-outline" onclick="window.location.href='home.html'">
+                        <i class="fas fa-home" style="margin-right:0.5rem;"></i>Home
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+    <script src="script.js"></script>
+    <script>
+        // ===== MOCK INTERVIEW LOGIC =====
+        let currentRole = null;
+        let questions = [];
+        let currentIndex = 0;
+        let answers = [];
+        let scores = [];
+        let voiceActive = false;
+        let answerRecognition = null;
+
+        // KEYWORD FEEDBACK DATABASE
+        const FEEDBACK_KEYWORDS = {
+            Frontend: {
+                'let, const, var': ['let', 'const', 'var', 'block', 'scope', 'hoisting', 'temporal dead zone'],
+                'closures': ['closure', 'lexical', 'scope', 'inner function', 'outer function'],
+                'virtual dom': ['virtual dom', 'reconciliation', 'diffing', 'real dom', 'performance'],
+                'css specificity': ['specificity', 'id', 'class', 'element', 'inline', 'important'],
+                'react hooks': ['usestate', 'useeffect', 'useref', 'usecallback', 'usememo', 'hook'],
+                'box model': ['content', 'padding', 'border', 'margin', 'box-sizing'],
+                'promise': ['promise', 'async', 'await', 'then', 'catch', 'resolve', 'reject'],
+            },
+            Backend: {
+                'rest api': ['get', 'post', 'put', 'delete', 'patch', 'stateless', 'endpoint', 'http'],
+                'sql nosql': ['sql', 'nosql', 'relational', 'document', 'schema', 'acid', 'mongodb', 'postgresql'],
+                'middleware': ['middleware', 'request', 'response', 'next', 'chain'],
+                'jwt': ['jwt', 'token', 'header', 'payload', 'signature', 'secret', 'authenticate'],
+            }
+        };
+
+        function selectRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+            // Map role to element id safely
+            const safeId = 'role-' + role.replace(/[^a-zA-Z]/g, '');
+            const el = document.getElementById(safeId);
+            if (el) el.classList.add('selected');
+            document.getElementById('selected-role-text').textContent = '✅ ' + role;
+            document.getElementById('start-section').style.display = 'block';
+        }
+        window.selectRole = selectRole;
+
+        function startInterview() {
+            if (!currentRole) { showToast('Please select a role first.', 'warning'); return; }
+            const bank = window.INTERVIEW_QUESTIONS[currentRole] || [];
+            const count = parseInt(document.getElementById('question-count').value);
+            // Shuffle and slice
+            questions = [...bank].sort(() => Math.random() - 0.5).slice(0, Math.min(count, bank.length));
+            if (questions.length === 0) { showToast('No questions available for this role.', 'warning'); return; }
+
+            currentIndex = 0; answers = []; scores = [];
+            const voiceMode = document.getElementById('voice-mode').checked;
+
+            document.getElementById('role-screen').style.display = 'none';
+            document.getElementById('interview-screen').style.display = 'block';
+            document.getElementById('interview-role-badge').textContent = currentRole;
+            if (voiceMode) document.getElementById('voice-answer-section').style.display = 'block';
+            showQuestion();
+        }
+        window.startInterview = startInterview;
+
+        function showQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById('q-number').textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+            document.getElementById('q-text').textContent = q;
+            document.getElementById('progress-label').textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+            document.getElementById('answer-input').value = '';
+            document.getElementById('feedback-area').style.display = 'none';
+            document.getElementById('feedback-area').innerHTML = '';
+            document.getElementById('next-btn-container').style.display = 'none';
+            document.getElementById('answer-input').disabled = false;
+            document.getElementById('answer-input').focus();
+        }
+
+        function submitAnswer() {
+            const answer = document.getElementById('answer-input').value.trim();
+            if (!answer) { showToast('Please type your answer first.', 'warning'); return; }
+
+            const question = questions[currentIndex];
+            const feedback = generateFeedback(question, answer, currentRole);
+            scores.push(feedback.score);
+            answers.push({ question, answer, feedback });
+
+            document.getElementById('feedback-area').innerHTML = buildFeedbackHTML(feedback);
+            document.getElementById('feedback-area').style.display = 'block';
+            document.getElementById('next-btn-container').style.display = 'block';
+            document.getElementById('answer-input').disabled = true;
+
+            // Speak feedback summary
+            if ('speechSynthesis' in window) {
+                const msg = `${feedback.score >= 70 ? 'Good job!' : 'Nice try.'} ${feedback.tip}`;
+                const utt = new SpeechSynthesisUtterance(msg);
+                utt.rate = 1.05; utt.lang = 'en-US';
+                window.speechSynthesis.speak(utt);
+            }
+        }
+        window.submitAnswer = submitAnswer;
+
+        function generateFeedback(question, answer, role) {
+            const lower = answer.toLowerCase();
+            const wordCount = answer.split(/\s+/).filter(w => w).length;
+
+            let score = 40; // base
+            let matched = [];
+
+            // Check keywords for this role
+            const roleKeywords = FEEDBACK_KEYWORDS[role] || {};
+            for (const [topic, keywords] of Object.entries(roleKeywords)) {
+                const found = keywords.filter(k => lower.includes(k));
+                if (found.length >= 2) { score += 15; matched.push(...found.slice(0,2)); }
+                else if (found.length === 1) { score += 7; matched.push(found[0]); }
+            }
+
+            // Reward answer length
+            if (wordCount > 60) score += 15;
+            else if (wordCount > 30) score += 8;
+            else if (wordCount < 10) score -= 15;
+
+            // Reward use of examples
+            if (lower.includes('for example') || lower.includes('such as') || lower.includes('like') || lower.includes('e.g')) score += 10;
+
+            score = Math.min(100, Math.max(10, score));
+
+            let grade, tip;
+            if (score >= 80) {
+                grade = 'Excellent';
+                tip = 'Well structured! You covered key concepts clearly.';
+            } else if (score >= 60) {
+                grade = 'Good';
+                tip = 'Solid answer. Try to add a concrete example to strengthen it.';
+            } else if (score >= 40) {
+                grade = 'Fair';
+                tip = 'You touched on the idea. Expand with more technical detail and examples.';
+            } else {
+                grade = 'Needs Work';
+                tip = 'Try to be more specific — use technical terms and real examples.';
+            }
+
+            return { score, grade, tip, matched, wordCount };
+        }
+
+        function buildFeedbackHTML(fb) {
+            const scoreClass = fb.score >= 80 ? 'score-good' : fb.score >= 60 ? 'score-ok' : 'score-poor';
+            const cardClass = fb.score >= 60 ? '' : 'poor';
+            return `
+            <div class="feedback-card ${cardClass}" style="margin-top:1rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                    <strong style="color:var(--text-primary);">📊 AI Feedback</strong>
+                    <span class="${scoreClass}">${fb.score}/100 — ${fb.grade}</span>
+                </div>
+                <p style="color:var(--text-secondary); margin-bottom:0.5rem;">💡 ${fb.tip}</p>
+                <p style="color:var(--text-secondary); font-size:0.85rem;">📝 Word count: ${fb.wordCount} ${fb.wordCount < 20 ? '(try to be more detailed)' : '✓'}</p>
+                ${fb.matched.length > 0 ? `<p style="color:#10b981; font-size:0.85rem; margin-top:0.5rem;">✅ Key terms used: ${fb.matched.join(', ')}</p>` : ''}
+            </div>`;
+        }
+
+        function skipQuestion() {
+            answers.push({ question: questions[currentIndex], answer: '(skipped)', feedback: { score: 0, grade: 'Skipped', tip: 'No answer given.', matched: [], wordCount: 0 } });
+            scores.push(0);
+            nextQuestion();
+        }
+        window.skipQuestion = skipQuestion;
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex >= questions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+        window.nextQuestion = nextQuestion;
+
+        function showResults() {
+            document.getElementById('interview-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'block';
+
+            const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+            const best = Math.max(...scores);
+            const answered = scores.filter(s => s > 0).length;
+
+            const scoreColor = avg >= 70 ? '#10b981' : avg >= 50 ? '#f59e0b' : '#ef4444';
+
+            document.getElementById('score-summary').innerHTML = `
+                <div class="stat-card" style="min-width:120px;">
+                    <div class="stat-number" style="color:${scoreColor};">${avg}%</div>
+                    <div class="stat-label">Avg Score</div>
+                </div>
+                <div class="stat-card" style="min-width:120px;">
+                    <div class="stat-number">${best}%</div>
+                    <div class="stat-label">Best Answer</div>
+                </div>
+                <div class="stat-card" style="min-width:120px;">
+                    <div class="stat-number">${answered}/${questions.length}</div>
+                    <div class="stat-label">Answered</div>
+                </div>`;
+
+            document.getElementById('answers-review').innerHTML = answers.map((a, i) => `
+                <div style="margin-bottom:1.5rem; padding:1.25rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:12px;">
+                    <div style="font-size:0.8rem; color:var(--primary-color); font-weight:700; margin-bottom:0.4rem;">Q${i + 1}</div>
+                    <p style="font-weight:600; color:var(--text-primary); margin-bottom:0.5rem;">${a.question}</p>
+                    <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:0.5rem; font-style:italic;">"${a.answer.substring(0, 150)}${a.answer.length > 150 ? '...' : ''}"</p>
+                    ${buildFeedbackHTML(a.feedback)}
+                </div>`).join('');
+        }
+
+        function retryInterview() {
+            document.getElementById('results-screen').style.display = 'none';
+            document.getElementById('interview-screen').style.display = 'block';
+            currentIndex = 0; answers = []; scores = [];
+            questions = [...questions].sort(() => Math.random() - 0.5); // re-shuffle
+            showQuestion();
+        }
+        window.retryInterview = retryInterview;
+
+        function changeRole() {
+            document.getElementById('results-screen').style.display = 'none';
+            document.getElementById('role-screen').style.display = 'block';
+            document.getElementById('start-section').style.display = 'none';
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+            currentRole = null;
+        }
+        window.changeRole = changeRole;
+
+        // Voice Answer Mode
+        function toggleVoiceAnswer() {
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                showToast('Voice input not supported.', 'warning'); return;
+            }
+            if (voiceActive) {
+                if (answerRecognition) answerRecognition.stop();
+                return;
+            }
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            answerRecognition = new SR();
+            answerRecognition.lang = 'en-US';
+            answerRecognition.continuous = true;
+            answerRecognition.interimResults = true;
+
+            answerRecognition.onstart = () => {
+                voiceActive = true;
+                document.getElementById('voice-answer-btn').classList.add('btn-secondary');
+                document.getElementById('voice-answer-icon').className = 'fas fa-circle';
+                document.getElementById('voice-answer-label').textContent = 'Recording... (click to stop)';
+                showToast('Recording your answer...', 'info');
+            };
+            answerRecognition.onresult = (e) => {
+                let transcript = '';
+                for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+                document.getElementById('answer-input').value = transcript;
+            };
+            answerRecognition.onend = () => {
+                voiceActive = false;
+                document.getElementById('voice-answer-btn').classList.remove('btn-secondary');
+                document.getElementById('voice-answer-icon').className = 'fas fa-microphone';
+                document.getElementById('voice-answer-label').textContent = 'Record Answer';
+            };
+            answerRecognition.start();
+        }
+        window.toggleVoiceAnswer = toggleVoiceAnswer;
+    </script>
+</body>
+</html>

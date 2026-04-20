@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Builder - Internify</title>
+    <meta name="description" content="Build a professional resume instantly with Internify's AI Resume Builder. Enter your details and download a formatted PDF.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content">
+            <a href="home.html" class="navbar-brand">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            <div class="navbar-center">
+                <a href="home.html" class="nav-link" id="nav-home">Home</a>
+                <a href="internships.html" class="nav-link" id="nav-listings">Internships</a>
+                <a href="applications.html" class="nav-link" id="nav-apps">My Applications</a>
+                <a href="analytics.html" class="nav-link" id="nav-analytics">Analytics</a>
+            </div>
+            <div class="navbar-right">
+                <div class="nav-user" id="nav-user-container" style="display:none;">
+                    <div class="nav-user-avatar" id="nav-avatar"></div>
+                </div>
+                <div class="nav-auth-btn" id="nav-login-btn" onclick="window.location.href='index.html'">Login</div>
+                <div class="theme-toggle">
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="section">
+        <div class="page-header" style="margin-bottom: 1.5rem;">
+            <h1 class="section-title" style="margin-bottom:0.5rem;">
+                <i class="fas fa-file-alt" style="color:var(--primary-color); margin-right:0.5rem;"></i>
+                AI Resume Builder
+            </h1>
+            <p style="color:var(--text-secondary);">Fill in your details, generate a professional resume, and download as PDF.</p>
+        </div>
+
+        <div class="builder-layout">
+            <!-- FORM PANEL -->
+            <div class="builder-form">
+                <h3><i class="fas fa-edit" style="margin-right:0.5rem;"></i>Your Information</h3>
+
+                <!-- Personal Info -->
+                <div style="margin-bottom:1.5rem;">
+                    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-secondary); margin-bottom:1rem; font-weight:700;">👤 Personal Details</p>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="rb-name" class="modern-input" placeholder="e.g. Rahul Sharma">
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="rb-email" class="modern-input" placeholder="e.g. rahul@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="rb-phone" class="modern-input" placeholder="e.g. +91 98765 43210">
+                    </div>
+                    <div class="form-group">
+                        <label>LinkedIn / GitHub URL</label>
+                        <input type="text" id="rb-links" class="modern-input" placeholder="e.g. linkedin.com/in/rahul">
+                    </div>
+                    <div class="form-group">
+                        <label>Career Objective</label>
+                        <textarea id="rb-objective" class="modern-input" rows="3" placeholder="Motivated CS student seeking a challenging internship..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <div style="margin-bottom:1.5rem;">
+                    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-secondary); margin-bottom:1rem; font-weight:700;">🛠️ Skills</p>
+                    <div class="form-group">
+                        <label>Technical Skills (comma-separated)</label>
+                        <input type="text" id="rb-skills" class="modern-input" placeholder="React, Python, Node.js, MongoDB, Figma">
+                    </div>
+                    <div class="form-group">
+                        <label>Soft Skills (comma-separated)</label>
+                        <input type="text" id="rb-soft" class="modern-input" placeholder="Communication, Teamwork, Problem Solving">
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div style="margin-bottom:1.5rem;">
+                    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-secondary); margin-bottom:1rem; font-weight:700;">🎓 Education</p>
+                    <div class="form-group">
+                        <label>Degree & College</label>
+                        <input type="text" id="rb-edu1" class="modern-input" placeholder="B.Tech CSE — BITS Pilani (2021–2025)">
+                    </div>
+                    <div class="form-group">
+                        <label>CGPA / Percentage</label>
+                        <input type="text" id="rb-cgpa" class="modern-input" placeholder="e.g. 8.5/10 or 85%">
+                    </div>
+                </div>
+
+                <!-- Experience -->
+                <div style="margin-bottom:1.5rem;">
+                    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-secondary); margin-bottom:1rem; font-weight:700;">💼 Experience / Internships</p>
+                    <div class="form-group">
+                        <label>Experience 1 (Role @ Company | Duration)</label>
+                        <input type="text" id="rb-exp1-title" class="modern-input" placeholder="Frontend Intern @ TechStart | June–Aug 2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="rb-exp1-desc" class="modern-input" rows="2" placeholder="Built React components, improved page load speed by 30%..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Experience 2 (optional)</label>
+                        <input type="text" id="rb-exp2-title" class="modern-input" placeholder="Data Analyst Intern @ Analytics Co | Jan 2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="rb-exp2-desc" class="modern-input" rows="2" placeholder="Analyzed sales data using Python and Pandas..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div style="margin-bottom:1.5rem;">
+                    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-secondary); margin-bottom:1rem; font-weight:700;">🚀 Projects</p>
+                    <div class="form-group">
+                        <label>Project 1 (Name | Tech Stack)</label>
+                        <input type="text" id="rb-proj1-title" class="modern-input" placeholder="Internify Platform | React, Node.js, MongoDB">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="rb-proj1-desc" class="modern-input" rows="2" placeholder="Built a full-stack internship platform with AI matching..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Project 2 (optional)</label>
+                        <input type="text" id="rb-proj2-title" class="modern-input" placeholder="Weather App | Vue.js, OpenWeather API">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="rb-proj2-desc" class="modern-input" rows="2" placeholder="Real-time weather app with 7-day forecast..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div style="margin-bottom:2rem;">
+                    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-secondary); margin-bottom:1rem; font-weight:700;">🏆 Achievements & Certifications</p>
+                    <div class="form-group">
+                        <label>Achievements (one per line)</label>
+                        <textarea id="rb-achievements" class="modern-input" rows="3" placeholder="AWS Certified Developer Associate (2024)&#10;Hackathon Winner — TechFest 2023&#10;Google Summer of Code Participant"></textarea>
+                    </div>
+                </div>
+
+                <div class="builder-actions" style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-glow" id="generate-btn" onclick="generateResume()" style="flex:1;">
+                        <i class="fas fa-magic" style="margin-right:0.5rem;"></i>Generate Resume
+                    </button>
+                    <button class="btn btn-outline" onclick="clearForm()" style="padding:0.875rem 1.5rem;">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PREVIEW PANEL -->
+            <div class="builder-preview">
+                <h3 style="display:flex; justify-content:space-between; align-items:center;">
+                    <span><i class="fas fa-eye" style="margin-right:0.5rem;"></i>Preview</span>
+                    <button class="btn btn-outline btn-sm" id="download-btn" onclick="downloadPDF()" style="display:none; font-size:0.8rem; padding:0.4rem 1rem;">
+                        <i class="fas fa-download" style="margin-right:0.4rem;"></i>Download PDF
+                    </button>
+                </h3>
+
+                <div id="resume-preview">
+                    <div class="resume-placeholder">
+                        <i class="fas fa-file-alt"></i>
+                        <p>Fill in your details and click <strong>Generate Resume</strong> to see your professional resume here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+    <script src="script.js"></script>
+    <script>
+        // ===== RESUME BUILDER LOGIC =====
+
+        function generateResume() {
+            const name     = document.getElementById('rb-name').value.trim();
+            const email    = document.getElementById('rb-email').value.trim();
+            const phone    = document.getElementById('rb-phone').value.trim();
+            const links    = document.getElementById('rb-links').value.trim();
+            const obj      = document.getElementById('rb-objective').value.trim();
+            const skills   = document.getElementById('rb-skills').value.trim();
+            const soft     = document.getElementById('rb-soft').value.trim();
+            const edu1     = document.getElementById('rb-edu1').value.trim();
+            const cgpa     = document.getElementById('rb-cgpa').value.trim();
+            const exp1T    = document.getElementById('rb-exp1-title').value.trim();
+            const exp1D    = document.getElementById('rb-exp1-desc').value.trim();
+            const exp2T    = document.getElementById('rb-exp2-title').value.trim();
+            const exp2D    = document.getElementById('rb-exp2-desc').value.trim();
+            const proj1T   = document.getElementById('rb-proj1-title').value.trim();
+            const proj1D   = document.getElementById('rb-proj1-desc').value.trim();
+            const proj2T   = document.getElementById('rb-proj2-title').value.trim();
+            const proj2D   = document.getElementById('rb-proj2-desc').value.trim();
+            const achieve  = document.getElementById('rb-achievements').value.trim();
+
+            if (!name || !email) {
+                showToast('Please fill in at least your Name and Email.', 'warning');
+                return;
+            }
+
+            // Build skill chips
+            const skillChips = skills.split(',').filter(s => s.trim()).map(s =>
+                `<span class="skill-chip">${s.trim()}</span>`
+            ).join(' ');
+            const softChips = soft.split(',').filter(s => s.trim()).map(s =>
+                `<span class="skill-chip" style="background:#eff6ff; border-color:#3b82f6; color:#1d4ed8;">${s.trim()}</span>`
+            ).join(' ');
+
+            // Build experience entries
+            const expHTML = [
+                exp1T ? `<div style="margin-bottom:0.75rem;"><strong>${exp1T}</strong>${exp1D ? `<p style="color:#555; margin-top:0.25rem;">${exp1D}</p>` : ''}</div>` : '',
+                exp2T ? `<div style="margin-bottom:0.75rem;"><strong>${exp2T}</strong>${exp2D ? `<p style="color:#555; margin-top:0.25rem;">${exp2D}</p>` : ''}</div>` : ''
+            ].filter(Boolean).join('');
+
+            // Build project entries
+            const projHTML = [
+                proj1T ? `<div style="margin-bottom:0.75rem;"><strong>${proj1T}</strong>${proj1D ? `<p style="color:#555; margin-top:0.25rem;">${proj1D}</p>` : ''}</div>` : '',
+                proj2T ? `<div style="margin-bottom:0.75rem;"><strong>${proj2T}</strong>${proj2D ? `<p style="color:#555; margin-top:0.25rem;">${proj2D}</p>` : ''}</div>` : ''
+            ].filter(Boolean).join('');
+
+            // Build achievements
+            const achieveHTML = achieve ? achieve.split('\n').filter(a => a.trim()).map(a =>
+                `<li>${a.trim()}</li>`
+            ).join('') : '';
+
+            const today = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long' });
+
+            const resumeHTML = `
+<div class="resume-output" id="resume-content">
+    <h1>${name}</h1>
+    <p class="resume-contact">
+        ${email ? `✉ ${email}` : ''}
+        ${phone ? ` &nbsp;|&nbsp; 📞 ${phone}` : ''}
+        ${links ? ` &nbsp;|&nbsp; 🔗 ${links}` : ''}
+    </p>
+    <hr style="border:none; border-top:2px solid #10b981; margin:0.75rem 0;">
+
+    ${obj ? `<h2>Objective</h2><p>${obj}</p>` : ''}
+
+    ${edu1 ? `
+    <h2>Education</h2>
+    <p><strong>${edu1}</strong>${cgpa ? ` &nbsp;—&nbsp; ${cgpa}` : ''}</p>
+    ` : ''}
+
+    ${skills || soft ? `
+    <h2>Skills</h2>
+    ${skillChips ? `<p style="margin-bottom:0.4rem;"><strong>Technical:</strong> ${skillChips}</p>` : ''}
+    ${softChips ? `<p><strong>Soft Skills:</strong> ${softChips}</p>` : ''}
+    ` : ''}
+
+    ${expHTML ? `<h2>Experience</h2>${expHTML}` : ''}
+
+    ${projHTML ? `<h2>Projects</h2>${projHTML}` : ''}
+
+    ${achieveHTML ? `<h2>Achievements & Certifications</h2><ul style="padding-left:1.2rem;">${achieveHTML}</ul>` : ''}
+
+    <p style="text-align:right; font-size:0.75rem; color:#aaa; margin-top:1rem;">Generated by Internify · ${today}</p>
+</div>`;
+
+            document.getElementById('resume-preview').innerHTML = resumeHTML;
+            document.getElementById('download-btn').style.display = 'inline-flex';
+            showToast('Resume generated successfully! 🎉', 'success');
+        }
+
+        function downloadPDF() {
+            const content = document.getElementById('resume-content');
+            if (!content) { showToast('Generate your resume first.', 'warning'); return; }
+            showToast('Opening print dialog to save as PDF...', 'info');
+            setTimeout(() => window.print(), 600);
+        }
+
+        function clearForm() {
+            const ids = ['rb-name','rb-email','rb-phone','rb-links','rb-objective',
+                         'rb-skills','rb-soft','rb-edu1','rb-cgpa',
+                         'rb-exp1-title','rb-exp1-desc','rb-exp2-title','rb-exp2-desc',
+                         'rb-proj1-title','rb-proj1-desc','rb-proj2-title','rb-proj2-desc',
+                         'rb-achievements'];
+            ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('resume-preview').innerHTML = `
+                <div class="resume-placeholder">
+                    <i class="fas fa-file-alt"></i>
+                    <p>Fill in your details and click <strong>Generate Resume</strong>.</p>
+                </div>`;
+            document.getElementById('download-btn').style.display = 'none';
+            showToast('Form cleared.', 'info');
+        }
+
+        // Pre-fill from logged-in user profile
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                if (document.getElementById('rb-name')) document.getElementById('rb-name').value = user.name || '';
+                if (document.getElementById('rb-email')) document.getElementById('rb-email').value = user.email || '';
+                if (user.skills && document.getElementById('rb-skills')) {
+                    document.getElementById('rb-skills').value = user.skills;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

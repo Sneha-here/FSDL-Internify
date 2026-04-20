@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications - Internify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Page-specific layout fix */
+        html, body {
+            min-height: 100vh;
+        }
+        .applications-page {
+            min-height: calc(100vh - 70px);
+            padding-bottom: 4rem;
+        }
+
+        /* Application card enhancements */
+        .app-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            margin-bottom: 1.25rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .app-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+            border-radius: 4px 0 0 4px;
+        }
+        .app-card.status-applied::before { background: var(--secondary-color); }
+        .app-card.status-shortlisted::before { background: var(--primary-color); }
+        .app-card.status-accepted::before { background: #22c55e; }
+        .app-card.status-rejected::before { background: #ef4444; }
+
+        .app-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+            border-color: var(--primary-color);
+        }
+
+        .app-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .app-card-info h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        .app-card-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .app-status {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .app-status.applied {
+            background: rgba(59, 130, 246, 0.12);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+        .app-status.shortlisted {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        .app-status.accepted {
+            background: rgba(34, 197, 94, 0.12);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+        .app-status.rejected {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .app-card-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .app-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .app-meta-item i {
+            font-size: 0.8rem;
+            color: var(--primary-color);
+        }
+
+        .app-card-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            justify-content: flex-end;
+        }
+
+        /* Summary stats row */
+        .apps-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .apps-summary .stat-card {
+            padding: 1.25rem;
+        }
+        .apps-summary .stat-number {
+            font-size: 2rem;
+        }
+
+        /* Tab filter bar */
+        .apps-tab-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .apps-tab {
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+        .apps-tab:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        .apps-tab.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Match score mini ring */
+        .match-mini {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+        }
+        .match-mini svg {
+            transform: rotate(-90deg);
+            width: 40px;
+            height: 40px;
+        }
+        .match-mini span {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content">
+            <a href="home.html" class="navbar-brand">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            <div class="navbar-nav">
+                <a href="home.html" class="nav-link" id="nav-home">Home</a>
+                <a href="internships.html" class="nav-link" id="nav-listings">Internships</a>
+                <a href="applications.html" class="nav-link" id="nav-apps">My Applications</a>
+                <a href="analytics.html" class="nav-link" id="nav-analytics">Analytics</a>
+                <a href="recruiter-dashboard.html" class="nav-link" id="rec-dashboard-link" style="display: none;">Dashboard</a>
+
+                <div class="nav-user" id="nav-user-container" style="display: none;">
+                    <div class="nav-user-avatar" id="nav-avatar"></div>
+                    <span id="nav-username"></span>
+                    <button class="social-btn" onclick="logout()" style="width: 30px; height: 30px; font-size: 0.8rem; margin-left: 10px;" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+
+                <div class="nav-auth-btn" id="nav-login-btn" onclick="window.location.href='index.html'">Login / Sign Up</div>
+
+                <div class="theme-toggle">
+                    <span id="theme-icon">🌙</span>
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="section applications-page">
+        <h2 class="section-title">My Applications</h2>
+
+        <!-- Summary Stats -->
+        <div class="apps-summary" id="apps-summary">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="apps-tab-bar" id="apps-tabs">
+            <div class="apps-tab active" data-filter="all" onclick="filterApps('all', this)">All</div>
+            <div class="apps-tab" data-filter="Applied" onclick="filterApps('Applied', this)">📋 Applied</div>
+            <div class="apps-tab" data-filter="Shortlisted" onclick="filterApps('Shortlisted', this)">⭐ Shortlisted</div>
+            <div class="apps-tab" data-filter="Accepted" onclick="filterApps('Accepted', this)">✅ Accepted</div>
+            <div class="apps-tab" data-filter="Rejected" onclick="filterApps('Rejected', this)">❌ Rejected</div>
+        </div>
+
+        <!-- Application Cards -->
+        <div id="applications-list">
+            <!-- Populated by JS -->
+        </div>
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>

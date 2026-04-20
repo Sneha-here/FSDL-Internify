@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Internify</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR (Minimal) -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content" style="display: flex; justify-content: center; position: relative;">
+            <a href="index.html" class="navbar-brand" style="position: absolute; left: 4rem;">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            
+            <div class="navbar-center" style="display: flex; align-items: center; gap: 2rem;">
+                <span style="font-weight: 500; color: var(--text-secondary); opacity: 0.5; pointer-events: none;">Join the future of internships</span>
+            </div>
+
+            <div class="navbar-right" style="position: absolute; right: 4rem;">
+                <div class="theme-toggle">
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- AUTH SECTION (Login) -->
+    <div class="section auth-section active">
+        <div class="auth-split">
+            <!-- Left Panel: Illustration & Welcome -->
+            <div class="auth-left">
+                <div class="auth-left-content">
+                    <img src="internify_login_illustration.png" alt="Login Illustration" class="auth-illustration">
+                    <h2>Join Internify Today</h2>
+                    <p>Unlock premium internship opportunities and AI-driven career growth.</p>
+                    <button class="btn btn-white btn-glow" style="align-self: center;" onclick="window.location.href='signup.html'">Create Account</button>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="auth-right">
+                <div class="auth-form-card">
+                    <h3>Login to Your Account</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Login using social networks</p>
+                    
+                    <div class="social-login">
+                        <div class="social-btn" onclick="socialLogin('Google')">
+                            <i class="fab fa-google"></i>
+                        </div>
+                        <div class="social-btn" onclick="socialLogin('Facebook')">
+                            <i class="fab fa-facebook-f"></i>
+                        </div>
+                        <div class="social-btn" onclick="socialLogin('LinkedIn')">
+                            <i class="fab fa-linkedin-in"></i>
+                        </div>
+                    </div>
+
+                    <div class="divider">OR</div>
+
+                    <div id="login-form">
+                        <div class="error-message" id="login-error"></div>
+                        <div class="form-group">
+                            <input type="email" id="email" placeholder="Email" class="modern-input">
+                        </div>
+                        <div class="form-group">
+                            <input type="password" id="password" placeholder="Password" class="modern-input">
+                        </div>
+                        <button class="btn btn-primary btn-glow" id="loginBtn" onclick="login()" style="width: 100%; margin-top: 1rem;">Login</button>
+                        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                            New user? <a href="signup.html" style="color: var(--primary-color); font-weight: 600;">Sign Up</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>

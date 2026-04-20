@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Interview - Internify</title>
+    <meta name="description" content="Practice video interviews with camera and microphone using Internify's Video Interview system.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content">
+            <a href="home.html" class="navbar-brand">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            <div class="navbar-center">
+                <a href="home.html" class="nav-link" id="nav-home">Home</a>
+                <a href="internships.html" class="nav-link" id="nav-listings">Internships</a>
+                <a href="applications.html" class="nav-link" id="nav-apps">My Applications</a>
+                <a href="analytics.html" class="nav-link" id="nav-analytics">Analytics</a>
+            </div>
+            <div class="navbar-right">
+                <div class="nav-user" id="nav-user-container" style="display:none;">
+                    <div class="nav-user-avatar" id="nav-avatar"></div>
+                </div>
+                <div class="nav-auth-btn" id="nav-login-btn" onclick="window.location.href='index.html'">Login</div>
+                <div class="theme-toggle">
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="video-layout">
+        <div class="page-header" style="margin-bottom:1.5rem;">
+            <h1 class="section-title" style="margin-bottom:0.5rem;">
+                <i class="fas fa-video" style="color:var(--primary-color); margin-right:0.5rem;"></i>
+                Video Interview System
+            </h1>
+            <p style="color:var(--text-secondary);">Practice your video interview with camera + mic preview, recording, and sample questions.</p>
+        </div>
+
+        <div class="video-container">
+            <!-- Left: Video Preview -->
+            <div>
+                <div class="video-preview-box" id="video-box">
+                    <!-- Overlay: REC indicator (hidden by default) -->
+                    <div class="video-overlay" id="rec-overlay" style="display:none;">
+                        <div class="rec-dot"></div>
+                        <span class="rec-label">REC</span>
+                    </div>
+
+                    <!-- Camera off state -->
+                    <div class="no-camera-msg" id="no-camera-msg">
+                        <i class="fas fa-camera-slash"></i>
+                        <p>Camera is off</p>
+                        <p style="font-size:0.8rem; opacity:0.6;">Click "Start Camera" to begin</p>
+                    </div>
+
+                    <!-- Video element -->
+                    <video id="video-preview" autoplay muted playsinline style="display:none;"></video>
+                </div>
+
+                <!-- Recorded videos list -->
+                <div id="recordings-section" style="display:none; margin-top:1.5rem;">
+                    <h4 style="color:var(--text-primary); margin-bottom:1rem;">
+                        <i class="fas fa-folder-open" style="margin-right:0.5rem;"></i>Recorded Answers
+                    </h4>
+                    <div id="recordings-list"></div>
+                </div>
+
+                <!-- Question Panel -->
+                <div class="question-panel" id="question-panel" style="display:none;">
+                    <h4><i class="fas fa-comment-dots" style="margin-right:0.5rem;"></i>Current Question</h4>
+                    <p id="vi-question-text" style="color:var(--text-primary); font-weight:600; font-size:1.05rem; line-height:1.5;"></p>
+                    <div style="display:flex; gap:0.75rem; margin-top:1rem; flex-wrap:wrap;">
+                        <button class="btn btn-outline btn-sm" onclick="prevVIQuestion()" id="vi-prev-btn" style="font-size:0.85rem;">
+                            <i class="fas fa-arrow-left"></i> Prev
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="nextVIQuestion()" id="vi-next-btn" style="font-size:0.85rem;">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <span id="vi-q-counter" style="margin-left:auto; font-size:0.85rem; color:var(--text-secondary); align-self:center;"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Controls -->
+            <div class="video-controls">
+                <h3><i class="fas fa-sliders-h" style="margin-right:0.5rem;"></i>Controls</h3>
+
+                <!-- Timer -->
+                <div class="video-timer" id="vi-timer">00:00</div>
+
+                <!-- Status indicators -->
+                <div class="video-status">
+                    <div class="video-status-dot" id="camera-dot"></div>
+                    <span id="camera-status-text">Camera Off</span>
+                </div>
+                <div class="video-status" style="margin-top:-1rem;">
+                    <div class="video-status-dot" id="mic-dot"></div>
+                    <span id="mic-status-text">Mic Off</span>
+                </div>
+                <div class="video-status" style="margin-top:-1rem;">
+                    <div class="video-status-dot" id="rec-dot-status"></div>
+                    <span id="rec-status-text">Not Recording</span>
+                </div>
+
+                <div class="video-btn-row">
+                    <!-- Start / Stop Camera -->
+                    <button class="btn btn-primary" id="btn-camera" onclick="toggleCamera()">
+                        <i class="fas fa-camera" style="margin-right:0.5rem;"></i>Start Camera
+                    </button>
+
+                    <!-- Toggle Mic -->
+                    <button class="btn btn-outline" id="btn-mic" onclick="toggleMic()" disabled>
+                        <i class="fas fa-microphone" style="margin-right:0.5rem;"></i>Mute Mic
+                    </button>
+
+                    <!-- Start / Stop Recording -->
+                    <button class="btn btn-outline" id="btn-record" onclick="toggleRecording()" disabled style="border-color:#ef4444; color:#ef4444;">
+                        <i class="fas fa-circle" style="margin-right:0.5rem;"></i>Start Recording
+                    </button>
+
+                    <!-- Download last recording -->
+                    <button class="btn btn-outline" id="btn-download" onclick="downloadLastRecording()" style="display:none; border-color:var(--secondary-color); color:var(--secondary-color);">
+                        <i class="fas fa-download" style="margin-right:0.5rem;"></i>Download Recording
+                    </button>
+
+                    <!-- End Interview -->
+                    <button class="btn btn-outline" id="btn-end" onclick="endInterview()" style="margin-top:0.5rem; border-color:#f59e0b; color:#f59e0b; display:none;">
+                        <i class="fas fa-stop-circle" style="margin-right:0.5rem;"></i>End Interview
+                    </button>
+                </div>
+
+                <!-- Tips -->
+                <div style="margin-top:1.5rem; padding:1rem; background:rgba(59,130,246,0.07); border-radius:10px; border:1px solid rgba(59,130,246,0.15);">
+                    <p style="font-size:0.8rem; font-weight:700; color:var(--secondary-color); margin-bottom:0.4rem;">
+                        <i class="fas fa-lightbulb"></i> Tips
+                    </p>
+                    <ul style="font-size:0.8rem; color:var(--text-secondary); padding-left:1rem; margin:0;">
+                        <li>Look at the camera, not the screen</li>
+                        <li>Speak clearly and at a moderate pace</li>
+                        <li>Keep your background clean</li>
+                        <li>Record each answer separately</li>
+                    </ul>
+                </div>
+
+                <!-- Role selector for questions -->
+                <div style="margin-top:1.5rem;">
+                    <label style="font-size:0.8rem; color:var(--text-secondary); font-weight:600; margin-bottom:0.5rem; display:block; text-transform:uppercase; letter-spacing:0.5px;">Question Role</label>
+                    <select id="vi-role-select" class="modern-input" onchange="loadVIQuestions()" style="width:100%; padding:0.6rem 1rem; font-size:0.9rem;">
+                        <option value="">-- Select Role --</option>
+                        <option value="Frontend">Frontend Dev</option>
+                        <option value="Backend">Backend Dev</option>
+                        <option value="Data Science">Data Science</option>
+                        <option value="UI/UX">UI/UX Design</option>
+                        <option value="DevOps">DevOps / Cloud</option>
+                        <option value="Mobile">Mobile Dev</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+    <script src="script.js"></script>
+    <script>
+        // ===== VIDEO INTERVIEW LOGIC =====
+        let stream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+        let isCameraOn = false;
+        let isMicMuted = false;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+        let recordingBlobs = [];
+        let viQuestions = [];
+        let viQIndex = 0;
+
+        // ---- TIMER ----
+        function startTimer() {
+            elapsedSeconds = 0;
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+                const s = String(elapsedSeconds % 60).padStart(2, '0');
+                document.getElementById('vi-timer').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+        function stopTimer() {
+            clearInterval(timerInterval);
+            document.getElementById('vi-timer').textContent = '00:00';
+        }
+
+        // ---- CAMERA ----
+        async function toggleCamera() {
+            if (isCameraOn) {
+                stopCamera();
+            } else {
+                await startCamera();
+            }
+        }
+        window.toggleCamera = toggleCamera;
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                const videoEl = document.getElementById('video-preview');
+                videoEl.srcObject = stream;
+                videoEl.style.display = 'block';
+                document.getElementById('no-camera-msg').style.display = 'none';
+                isCameraOn = true;
+
+                // Update UI
+                document.getElementById('btn-camera').innerHTML = '<i class="fas fa-camera-slash" style="margin-right:0.5rem;"></i>Stop Camera';
+                document.getElementById('btn-camera').classList.remove('btn-primary');
+                document.getElementById('btn-camera').classList.add('btn-outline');
+                document.getElementById('btn-record').disabled = false;
+                document.getElementById('btn-mic').disabled = false;
+                document.getElementById('btn-end').style.display = 'block';
+                document.getElementById('question-panel').style.display = 'block';
+
+                setDot('camera-dot', 'active'); setText('camera-status-text', 'Camera On');
+                setDot('mic-dot', 'active'); setText('mic-status-text', 'Mic On');
+
+                startTimer();
+                showToast('Camera started successfully!', 'success');
+            } catch (err) {
+                showToast('Camera access denied. Please allow camera permission.', 'warning');
+                console.error('getUserMedia error:', err);
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(t => t.stop());
+                stream = null;
+            }
+            if (isRecording) stopRecording();
+            isCameraOn = false;
+            document.getElementById('video-preview').srcObject = null;
+            document.getElementById('video-preview').style.display = 'none';
+            document.getElementById('no-camera-msg').style.display = 'flex';
+            document.getElementById('btn-camera').innerHTML = '<i class="fas fa-camera" style="margin-right:0.5rem;"></i>Start Camera';
+            document.getElementById('btn-camera').classList.add('btn-primary');
+            document.getElementById('btn-camera').classList.remove('btn-outline');
+            document.getElementById('btn-record').disabled = true;
+            document.getElementById('btn-mic').disabled = true;
+            document.getElementById('btn-end').style.display = 'none';
+            document.getElementById('question-panel').style.display = 'none';
+            setDot('camera-dot', ''); setText('camera-status-text', 'Camera Off');
+            setDot('mic-dot', ''); setText('mic-status-text', 'Mic Off');
+            stopTimer();
+        }
+
+        // ---- MIC TOGGLE ----
+        function toggleMic() {
+            if (!stream) return;
+            isMicMuted = !isMicMuted;
+            stream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
+            const btn = document.getElementById('btn-mic');
+            btn.innerHTML = isMicMuted
+                ? '<i class="fas fa-microphone-slash" style="margin-right:0.5rem;"></i>Unmute Mic'
+                : '<i class="fas fa-microphone" style="margin-right:0.5rem;"></i>Mute Mic';
+            if (isMicMuted) {
+                setDot('mic-dot', ''); setText('mic-status-text', 'Mic Muted');
+            } else {
+                setDot('mic-dot', 'active'); setText('mic-status-text', 'Mic On');
+            }
+        }
+        window.toggleMic = toggleMic;
+
+        // ---- RECORDING ----
+        function toggleRecording() {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        }
+        window.toggleRecording = toggleRecording;
+
+        function startRecording() {
+            if (!stream) return;
+            recordedChunks = [];
+            try {
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9,opus' });
+            } catch(e) {
+                mediaRecorder = new MediaRecorder(stream);
+            }
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+            };
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                recordingBlobs.push(blob);
+                addRecordingEntry(blob, recordingBlobs.length);
+                document.getElementById('btn-download').style.display = 'block';
+            };
+            mediaRecorder.start(1000);
+            isRecording = true;
+
+            document.getElementById('rec-overlay').style.display = 'flex';
+            document.getElementById('btn-record').innerHTML = '<i class="fas fa-stop" style="margin-right:0.5rem;"></i>Stop Recording';
+            document.getElementById('btn-record').style.borderColor = '#10b981';
+            document.getElementById('btn-record').style.color = '#10b981';
+            setDot('rec-dot-status', 'recording'); setText('rec-status-text', 'Recording...');
+            showToast('Recording started!', 'success');
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            isRecording = false;
+            document.getElementById('rec-overlay').style.display = 'none';
+            document.getElementById('btn-record').innerHTML = '<i class="fas fa-circle" style="margin-right:0.5rem;"></i>Start Recording';
+            document.getElementById('btn-record').style.borderColor = '#ef4444';
+            document.getElementById('btn-record').style.color = '#ef4444';
+            setDot('rec-dot-status', ''); setText('rec-status-text', 'Not Recording');
+            showToast('Recording saved!', 'success');
+        }
+
+        function addRecordingEntry(blob, index) {
+            const url = URL.createObjectURL(blob);
+            const section = document.getElementById('recordings-section');
+            const list = document.getElementById('recordings-list');
+            section.style.display = 'block';
+
+            const div = document.createElement('div');
+            div.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:0.75rem 1rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:10px; margin-bottom:0.75rem;';
+            div.innerHTML = `
+                <span style="color:var(--text-primary); font-size:0.9rem;"><i class="fas fa-video" style="color:var(--primary-color); margin-right:0.5rem;"></i>Answer ${index}</span>
+                <div style="display:flex; gap:0.5rem;">
+                    <a href="${url}" target="_blank" class="btn btn-outline btn-sm" style="font-size:0.75rem; padding:0.3rem 0.75rem;">Preview</a>
+                    <a href="${url}" download="answer-${index}.webm" class="btn btn-outline btn-sm" style="font-size:0.75rem; padding:0.3rem 0.75rem; border-color:var(--secondary-color); color:var(--secondary-color);">Download</a>
+                </div>`;
+            list.appendChild(div);
+        }
+
+        function downloadLastRecording() {
+            if (recordingBlobs.length === 0) { showToast('No recordings yet.', 'warning'); return; }
+            const blob = recordingBlobs[recordingBlobs.length - 1];
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `interview-recording-${Date.now()}.webm`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        window.downloadLastRecording = downloadLastRecording;
+
+        function endInterview() {
+            if (isRecording) stopRecording();
+            stopCamera();
+            showToast('Interview session ended. Check your recordings below!', 'success');
+        }
+        window.endInterview = endInterview;
+
+        // ---- QUESTIONS ----
+        function loadVIQuestions() {
+            const role = document.getElementById('vi-role-select').value;
+            if (!role) { viQuestions = []; document.getElementById('question-panel').style.display = 'none'; return; }
+            const bank = window.INTERVIEW_QUESTIONS[role] || [];
+            viQuestions = [...bank].slice(0, 5); // show first 5 for video practice
+            viQIndex = 0;
+            if (isCameraOn) document.getElementById('question-panel').style.display = 'block';
+            showVIQuestion();
+        }
+        window.loadVIQuestions = loadVIQuestions;
+
+        function showVIQuestion() {
+            if (viQuestions.length === 0) return;
+            document.getElementById('vi-question-text').textContent = viQuestions[viQIndex];
+            document.getElementById('vi-q-counter').textContent = `${viQIndex + 1} / ${viQuestions.length}`;
+            document.getElementById('vi-prev-btn').disabled = viQIndex === 0;
+            document.getElementById('vi-next-btn').disabled = viQIndex >= viQuestions.length - 1;
+        }
+
+        function prevVIQuestion() { if (viQIndex > 0) { viQIndex--; showVIQuestion(); } }
+        function nextVIQuestion() { if (viQIndex < viQuestions.length - 1) { viQIndex++; showVIQuestion(); } }
+        window.prevVIQuestion = prevVIQuestion;
+        window.nextVIQuestion = nextVIQuestion;
+
+        // ---- HELPERS ----
+        function setDot(id, cls) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.className = 'video-status-dot';
+            if (cls) el.classList.add(cls);
+        }
+        function setText(id, txt) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = txt;
+        }
+
+        // Check browser support on load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                document.getElementById('no-camera-msg').innerHTML = `
+                    <i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i>
+                    <p>Your browser doesn't support camera access.</p>
+                    <p style='font-size:0.8rem; opacity:0.6;'>Please use Chrome, Firefox, or Edge.</p>`;
+                document.getElementById('btn-camera').disabled = true;
+            }
+        });
+
+        // Clean up on unload
+        window.addEventListener('beforeunload', () => {
+            if (stream) stream.getTracks().forEach(t => t.stop());
+        });
+    </script>
+</body>
+</html>

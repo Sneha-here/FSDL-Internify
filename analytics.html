@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Internify</title>
+    <!-- Chart.js and Icons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-content">
+            <a href="home.html" class="navbar-brand">
+                <div class="navbar-brand-icon">I</div>
+                <span>Internify</span>
+            </a>
+            <div class="navbar-nav">
+                <a href="home.html" class="nav-link" id="nav-home">Home</a>
+                <a href="internships.html" class="nav-link" id="nav-listings">Internships</a>
+                <a href="applications.html" class="nav-link" id="nav-apps">My Applications</a>
+                <a href="analytics.html" class="nav-link" id="nav-analytics">Analytics</a>
+                <a href="recruiter-dashboard.html" class="nav-link" id="rec-dashboard-link" style="display: none;">Dashboard</a>
+                
+                <div class="nav-user" href="profile.html" id="nav-user-container" style="display: none;">
+                    <div class="nav-user-avatar" id="nav-avatar"></div>
+                    <span id="nav-username"></span>
+                    <button class="social-btn" onclick="logout()" style="width: 30px; height: 30px; font-size: 0.8rem; margin-left: 10px;" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+
+                <div class="nav-auth-btn" id="nav-login-btn" onclick="window.location.href='index.html'">Login / Sign Up</div>
+
+                <div class="theme-toggle">
+                    <span id="theme-icon">🌙</span>
+                    <div class="toggle-switch" id="theme-toggle" onclick="toggleTheme()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="section">
+        <h2 class="section-title">Your Analytics</h2>
+        
+        <div id="analytics-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Internships Viewed</div>
+                    <div class="stat-number" id="stat-viewed">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Applications Submitted</div>
+                    <div class="stat-number" id="stat-applied">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average Match Score</div>
+                    <div class="stat-number" id="stat-match">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Shortlisted</div>
+                    <div class="stat-number" id="stat-shortlisted">0</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+                <div class="glass" style="padding: 1.5rem; border-radius: 16px;">
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Applications Over Time</h3>
+                    <div style="height: 300px;"><canvas id="applicationsChart"></canvas></div>
+                </div>
+                <div class="glass" style="padding: 1.5rem; border-radius: 16px;">
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Match Score Trend</h3>
+                    <div style="height: 300px;"><canvas id="matchScoreChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="analytics-empty" class="empty-state" style="display: none;">
+            <i class="fas fa-chart-line"></i>
+            <h3>No activity data yet</h3>
+            <p>Once you start applying to internships, we'll track your progress and matching trends here.</p>
+            <button class="btn btn-primary mt-3" onclick="window.location.href='internships.html'">Start Applying</button>
+        </div>
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAnalytics();
+        });
+
+        function updateAnalytics() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const allApps = JSON.parse(localStorage.getItem('applications')) || [];
+            const userApps = user ? allApps.filter(a => a.userEmail === user.email) : [];
+            const analytics = JSON.parse(localStorage.getItem('analyticsData')) || { viewed: 0, applied: 0, scores: [] };
+
+            if (userApps.length === 0 && (analytics.viewed || 0) === 0) {
+                document.getElementById('analytics-content').style.display = 'none';
+                document.getElementById('analytics-empty').style.display = 'flex';
+                return;
+            }
+
+            document.getElementById('analytics-content').style.display = 'block';
+            document.getElementById('analytics-empty').style.display = 'none';
+
+            document.getElementById('stat-viewed').textContent = analytics.viewed || 0;
+            document.getElementById('stat-applied').textContent = userApps.length;
+            document.getElementById('stat-match').textContent = userApps.length > 0 
+                ? Math.round(userApps.reduce((acc, a) => acc + (a.matchScore || 0), 0) / userApps.length) + '%' 
+                : '0%';
+            document.getElementById('stat-shortlisted').textContent = userApps.filter(a => a.status === 'Shortlisted' || a.status === 'Accepted').length;
+
+            drawCharts(userApps, analytics);
+        }
+
+        function drawCharts(userApps, analytics) {
+            // Applications Over Time
+            const appCounts = {};
+            userApps.forEach(app => {
+                appCounts[app.date] = (appCounts[app.date] || 0) + 1;
+            });
+            const appDates = Object.keys(appCounts).sort();
+            const appData = appDates.map(d => appCounts[d]);
+
+            const appCtx = document.getElementById('applicationsChart');
+            if (appCtx) {
+                new Chart(appCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: appDates.length > 0 ? appDates : ['No Data'],
+                        datasets: [{
+                            label: 'Applications',
+                            data: appData.length > 0 ? appData : [0],
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                    }
+                });
+            }
+
+            // Match Score Trend
+            const matchCtx = document.getElementById('matchScoreChart');
+            if (matchCtx) {
+                new Chart(matchCtx, {
+                    type: 'line',
+                    data: {
+                        labels: analytics.dates && analytics.dates.length > 0 ? analytics.dates : ['No Data'],
+                        datasets: [{
+                            label: 'Match Score',
+                            data: analytics.scores && analytics.scores.length > 0 ? analytics.scores : [0],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, max: 100 } }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
